@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 media/
 .DS_Storeg
+
+.idea/
+__MACOSX/
+*.zip
+db.sqlite3
+staticfiles/
