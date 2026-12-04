@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 media/
-.DS_Storeg
+.DS_Store
 
 .idea/
 __MACOSX/
