@@ -1,0 +1,95 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --border: #d1d5db;
+    --danger: #dc2626;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a { color: var(--primary); }
+
+.container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 1rem; }
+main.container { flex: 1; padding-top: 2rem; padding-bottom: 2rem; }
+
+.navbar { background: var(--card); border-bottom: 1px solid var(--border); }
+.navbar-inner { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; flex-wrap: wrap; gap: 0.5rem; }
+.brand { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--primary); }
+.nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.nav-links a { text-decoration: none; }
+.nav-user { color: var(--muted); }
+.inline-form { display: inline; margin: 0; }
+
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background: var(--primary);
+    color: #fff !important;
+    border: 2px solid var(--primary);
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+.btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-outline { background: transparent; color: var(--primary) !important; }
+.btn-outline:hover { background: var(--primary); color: #fff !important; }
+.btn-small { padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.btn-danger { background: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.narrow { max-width: 480px; margin-left: auto; margin-right: auto; }
+.hero { text-align: center; padding: 3rem 0; }
+.hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+.muted { color: var(--muted); }
+
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.field input[type="text"], .field input[type="email"], .field input[type="password"],
+.field input[type="number"], .field input[type="datetime-local"], .field input[type="url"],
+.field select, .field textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+.field input:disabled, .field input[readonly] { background: #e5e7eb; color: var(--muted); }
+.help { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+.help ul { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+.error { font-size: 0.85rem; color: var(--danger); margin-top: 0.25rem; }
+.has-error input, .has-error select, .has-error textarea { border-color: var(--danger); }
+
+.message { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+.message-success { background: #dcfce7; border-color: #86efac; color: #166534; }
+.message-error { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.message-warning { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+.message-info { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+
+.badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.badge-planned { background: #e5e7eb; color: #374151; }
+.badge-active { background: #dbeafe; color: #1e40af; }
+.badge-reminded { background: #fef9c3; color: #854d0e; }
+.badge-escalated { background: #fee2e2; color: #991b1b; }
+.badge-arrived { background: #dcfce7; color: #166534; }
+.badge-cancelled { background: #e5e7eb; color: #6b7280; }
+.badge-resolved { background: #ede9fe; color: #5b21b6; }
+
+.footer { background: var(--card); border-top: 1px solid var(--border); padding: 1rem 0; text-align: center; font-size: 0.9rem; color: var(--muted); }
