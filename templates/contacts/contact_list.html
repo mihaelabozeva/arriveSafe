@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load core_extras %}
+
+{% block title %}Contacts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Trusted contacts</h1>
+    <a href="{% url 'contacts:create' %}" class="btn">Add contact</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name or email">
+    <select name="sort">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+        <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest first</option>
+    </select>
+    <button type="submit" class="btn btn-small">Apply</button>
+    {% if q %}<a href="{% url 'contacts:list' %}">Reset</a>{% endif %}
+</form>
+
+{% if contacts %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contact in contacts %}
+                    <tr>
+                        <td><a href="{% url 'contacts:detail' contact.pk %}">{{ contact.name }}</a></td>
+                        <td>{{ contact.email }}</td>
+                        <td>{{ contact.phone_number|mask_phone|default:"-" }}</td>
+                        <td>
+                            {% if contact.is_confirmed %}
+                                <span class="badge badge-arrived">Confirmed</span>
+                            {% else %}
+                                <span class="badge badge-planned">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <a href="{% url 'contacts:update' contact.pk %}">Edit</a>
+                            <a href="{% url 'contacts:delete' contact.pk %}" class="link-danger">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card empty">
+        <p>No contacts found.</p>
+        <a href="{% url 'contacts:create' %}" class="btn">Add your first contact</a>
+    </div>
+{% endif %}
+{% endblock %}

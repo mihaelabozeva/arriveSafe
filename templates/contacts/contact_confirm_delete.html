@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete contact{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>Delete contact?</h1>
+    <p>You are about to delete <strong>{{ contact.name }}</strong> ({{ contact.email }}).
+    They will be removed from all your trips and circles. This cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'contacts:detail' contact.pk %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}

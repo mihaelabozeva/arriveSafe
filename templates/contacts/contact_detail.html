@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ contact.name }}{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>{{ contact.name }}</h1>
+    <dl class="detail-list">
+        <dt>Email</dt>
+        <dd>{{ contact.email }}</dd>
+        <dt>Phone</dt>
+        <dd>{{ contact.phone_number|default:"Not provided" }}</dd>
+        <dt>Status</dt>
+        <dd>
+            {% if contact.is_confirmed %}
+                <span class="badge badge-arrived">Confirmed</span>
+            {% else %}
+                <span class="badge badge-planned">Pending confirmation</span>
+            {% endif %}
+        </dd>
+        <dt>Added</dt>
+        <dd>{{ contact.created_at|date:"d M Y" }}</dd>
+    </dl>
+    <p>
+        <a href="{% url 'contacts:update' contact.pk %}" class="btn">Edit</a>
+        <a href="{% url 'contacts:delete' contact.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'contacts:list' %}" class="btn btn-outline">Back to contacts</a>
+    </p>
+</section>
+{% endblock %}
