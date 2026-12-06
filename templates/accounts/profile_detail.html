@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My profile{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <img class="avatar" src="{% if profile.avatar %}{{ profile.avatar.url }}{% else %}{% static 'img/avatar-placeholder.svg' %}{% endif %}" alt="{{ profile.display_name }}">
+    <h1>{{ profile.display_name }}</h1>
+    <dl class="detail-list">
+        <dt>Username</dt>
+        <dd>{{ profile.user.username }}</dd>
+        <dt>Email</dt>
+        <dd>{{ profile.user.email }}</dd>
+        <dt>Phone</dt>
+        <dd>{{ profile.phone_number|default:"Not provided" }}</dd>
+        <dt>Home city</dt>
+        <dd>{{ profile.home_city|default:"Not provided" }}</dd>
+        <dt>Default grace period</dt>
+        <dd>{{ profile.default_grace_minutes }} minutes</dd>
+    </dl>
+    <a href="{% url 'accounts:profile_edit' %}" class="btn">Edit profile</a>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit place{% else %}Add place{% endif %}{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>{% if object %}Edit {{ object.name }}{% else %}Add a safe place{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'partials/form_fields.html' %}
+        <button type="submit" class="btn">Save</button>
+        <a href="{% if object %}{% url 'places:detail' object.pk %}{% else %}{% url 'places:list' %}{% endif %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}

@@ -2,11 +2,15 @@
     <div class="container navbar-inner">
         <a class="brand" href="{% url 'core:home' %}">ArriveSafe</a>
         <nav class="nav-links">
+            <a href="{% url 'places:public' %}">Public places</a>
              {% if user.is_authenticated %}
                 <a href="{% url 'trips:list' %}">Trips</a>
                 <a href="{% url 'contacts:list' %}">Contacts</a>
-            {% endif %}
-            {% if user.is_authenticated %}
+                <a href="{% url 'places:list' %}">My places</a>
+                {% if perms.places.can_verify_location %}
+                    <a href="{% url 'places:moderation' %}">Moderation</a>
+                {% endif %}
+                <a href="{% url 'accounts:profile' %}">Profile</a>
                 <span class="nav-user">Hi, {{ user.profile.display_name }}</span>
                 <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
                     {% csrf_token %}

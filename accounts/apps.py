@@ -6,5 +6,12 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        import accounts.signals
+        from django.db.models.signals import post_migrate
+
+        from accounts import signals
+
+        post_migrate.connect(
+            signals.assign_user_permissions,
+            dispatch_uid='accounts_assign_user_permissions',
+        )
 

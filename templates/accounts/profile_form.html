@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>Edit your profile</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'partials/form_fields.html' %}
+        <button type="submit" class="btn">Save</button>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}

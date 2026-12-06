@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Moderation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Places awaiting review</h1>
+</div>
+
+{% if locations %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Address</th><th>Type</th><th>Submitted by</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                    <tr>
+                        <td>{{ location.name }}</td>
+                        <td>{{ location.address }}</td>
+                        <td>{{ location.get_category_display }}</td>
+                        <td>{{ location.owner.username }}</td>
+                        <td>
+                            <form method="post" action="{% url 'places:verify' location.pk %}" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-small">Verify</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card empty"><p>Nothing to review right now.</p></div>
+{% endif %}
+{% endblock %}

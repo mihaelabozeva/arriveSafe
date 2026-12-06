@@ -14,7 +14,7 @@ class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     display_name = models.CharField(max_length=150)
     avatar=models.ImageField(upload_to='profile_pics', blank=True)
-    phone_number = models.CharField(max_length=15, blank=True)
+    phone_number = models.CharField(max_length=20, blank=True)
     home_city = models.CharField(max_length=50, blank=True)
     default_grace_minutes = models.PositiveSmallIntegerField(validators=[MinValueValidator(5), MaxValueValidator(30)], default=15)
 

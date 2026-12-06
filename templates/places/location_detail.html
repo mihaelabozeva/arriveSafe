@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ location.name }}{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <img class="location-photo" src="{% if location.photo %}{{ location.photo.url }}{% else %}{% static 'img/location-placeholder.svg' %}{% endif %}" alt="{{ location.name }}">
+    <h1>{{ location.name }}</h1>
+    <dl class="detail-list">
+        <dt>Type</dt>
+        <dd>{{ location.get_category_display }}</dd>
+        <dt>Address</dt>
+        <dd>{{ location.address }}</dd>
+        {% if location.latitude and location.longitude %}
+            <dt>Map</dt>
+            <dd><a href="https://www.openstreetmap.org/?mlat={{ location.latitude }}&amp;mlon={{ location.longitude }}#map=16/{{ location.latitude }}/{{ location.longitude }}" target="_blank" rel="noopener">Open in OpenStreetMap</a></dd>
+        {% endif %}
+        <dt>Visibility</dt>
+        <dd>
+            {% if location.is_verified %}
+                <span class="badge badge-arrived">Public and verified</span>
+            {% elif location.is_public %}
+                <span class="badge badge-reminded">Public, awaiting review</span>
+            {% else %}
+                <span class="badge badge-planned">Private</span>
+            {% endif %}
+        </dd>
+    </dl>
+    <p>
+        <a href="{% url 'places:update' location.pk %}" class="btn">Edit</a>
+        <a href="{% url 'places:delete' location.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'places:list' %}" class="btn btn-outline">Back</a>
+    </p>
+</section>
+{% endblock %}

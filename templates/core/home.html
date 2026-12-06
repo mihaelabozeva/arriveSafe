@@ -7,7 +7,8 @@
     <h1>Get there safely. Let someone know.</h1>
     <p>Start a trip, share it with people you trust, and ArriveSafe will alert them if you don't check in on time.</p>
     {% if user.is_authenticated %}
-        <p>You're logged in. Trips are coming soon.</p>
+        <a href="{% url 'trips:create' %}" class="btn">Plan a trip</a>
+        <a href="{% url 'trips:list' %}" class="btn btn-outline">My trips</a>
     {% else %}
         <a href="{% url 'accounts:register' %}" class="btn">Create a free account</a>
         <a href="{% url 'accounts:login' %}" class="btn btn-outline">Log in</a>

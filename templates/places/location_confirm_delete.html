@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete place{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>Delete place?</h1>
+    <p>You are about to delete <strong>{{ location.name }}</strong>. Trips that used it as a destination will keep
+    existing without a destination. This cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'places:detail' location.pk %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}

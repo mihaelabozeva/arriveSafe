@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My places{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My safe places</h1>
+    <a href="{% url 'places:create' %}" class="btn">Add place</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name or address">
+    <select name="category">
+        <option value="">All types</option>
+        {% for value, label in categories %}
+            <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+        <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest first</option>
+    </select>
+    <button type="submit" class="btn btn-small">Apply</button>
+    <a href="{% url 'places:list' %}">Reset</a>
+</form>
+
+{% if locations %}
+    <div class="grid">
+        {% for location in locations %}
+            <article class="card location-card">
+                <img class="location-photo" src="{% if location.photo %}{{ location.photo.url }}{% else %}{% static 'img/location-placeholder.svg' %}{% endif %}" alt="{{ location.name }}">
+                <h2><a href="{% url 'places:detail' location.pk %}">{{ location.name }}</a></h2>
+                <p class="muted">{{ location.get_category_display }} &middot; {{ location.address }}</p>
+                <p>
+                    {% if location.is_verified %}
+                        <span class="badge badge-arrived">Verified</span>
+                    {% elif location.is_public %}
+                        <span class="badge badge-reminded">Awaiting review</span>
+                    {% else %}
+                        <span class="badge badge-planned">Private</span>
+                    {% endif %}
+                </p>
+                <p class="actions">
+                    <a href="{% url 'places:update' location.pk %}">Edit</a>
+                    <a href="{% url 'places:delete' location.pk %}" class="link-danger">Delete</a>
+                </p>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty">
+        <p>No places found.</p>
+        <a href="{% url 'places:create' %}" class="btn">Add your first place</a>
+    </div>
+{% endif %}
+{% endblock %}
