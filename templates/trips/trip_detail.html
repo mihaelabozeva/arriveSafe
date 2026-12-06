@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trip.title }}{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="page-header">
+        <h1>{{ trip.title }}</h1>
+        <span class="badge badge-{{ trip.status }}">{{ trip.get_status_display }}</span>
+    </div>
+
+    <dl class="detail-list">
+        <dt>Destination</dt>
+        <dd>{{ trip.destination.name|default:"Not set" }}</dd>
+        <dt>Expected arrival</dt>
+        <dd>{{ trip.expected_arrival|date:"d M Y, H:i" }}</dd>
+        <dt>Grace period</dt>
+        <dd>{{ trip.grace_minutes }} minutes (alert after {{ trip.alert_deadline|date:"H:i" }})</dd>
+        <dt>Contacts</dt>
+        <dd>
+            {% for contact in trip.contacts.all %}
+                {{ contact.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                <span class="muted">None yet. Edit the trip to add contacts.</span>
+            {% endfor %}
+        </dd>
+        {% if trip.notes %}
+            <dt>Notes</dt>
+            <dd>{{ trip.notes|linebreaksbr }}</dd>
+        {% endif %}
+    </dl>
+
+    <div class="button-row">
+        {% if trip.status == 'planned' %}
+            <form method="post" action="{% url 'trips:action' trip.pk 'start' %}" class="inline-form">
+                {% csrf_token %}<button type="submit" class="btn">Start trip</button>
+            </form>
+            <a href="{% url 'trips:update' trip.pk %}" class="btn btn-outline">Edit</a>
+        {% endif %}
+        {% if trip.can_check_in %}
+            <form method="post" action="{% url 'trips:action' trip.pk 'arrive' %}" class="inline-form">
+                {% csrf_token %}<button type="submit" class="btn">I have arrived</button>
+            </form>
+        {% endif %}
+        {% if trip.status == 'escalated' %}
+            <form method="post" action="{% url 'trips:action' trip.pk 'resolve' %}" class="inline-form">
+                {% csrf_token %}<button type="submit" class="btn btn-outline">Mark as resolved</button>
+            </form>
+        {% endif %}
+        {% if trip.status == 'planned' or trip.status == 'active' or trip.status == 'reminded' %}
+            <form method="post" action="{% url 'trips:action' trip.pk 'cancel' %}" class="inline-form">
+                {% csrf_token %}<button type="submit" class="btn btn-outline">Cancel trip</button>
+            </form>
+        {% endif %}
+        <a href="{% url 'trips:delete' trip.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'trips:list' %}" class="btn btn-outline">Back</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Share link</h2>
+    <p class="muted">Anyone with this link can see the status of this trip. Send it only to people you trust.</p>
+    <input type="text" readonly value="{{ share_url }}" class="share-input" onclick="this.select()">
+</section>
+
+{% if trip.can_check_in %}
+<section class="card">
+    <h2>Check in</h2>
+    <form method="post" action="{% url 'trips:checkin' trip.pk %}" novalidate>
+        {% csrf_token %}
+        {% include 'partials/form_fields.html' with form=checkin_form %}
+        <button type="submit" class="btn">Save check-in</button>
+    </form>
+</section>
+{% endif %}
+
+{% if checkins %}
+<section class="card">
+    <h2>Recent check-ins</h2>
+    <ul class="plain-list">
+        {% for checkin in checkins %}
+            <li><strong>{{ checkin.created_at|date:"d M, H:i" }}</strong> {{ checkin.note|default:"Checked in" }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}My trips{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My trips</h1>
+    <a href="{% url 'trips:create' %}" class="btn">New trip</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by trip name">
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="-expected_arrival" {% if sort == '-expected_arrival' %}selected{% endif %}>Latest first</option>
+        <option value="expected_arrival" {% if sort == 'expected_arrival' %}selected{% endif %}>Earliest first</option>
+        <option value="title" {% if sort == 'title' %}selected{% endif %}>Name (A-Z)</option>
+    </select>
+    <button type="submit" class="btn btn-small">Apply</button>
+    <a href="{% url 'trips:list' %}">Reset</a>
+</form>
+
+{% if trips %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Trip</th><th>Destination</th><th>Expected arrival</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for trip in trips %}
+                    <tr>
+                        <td><a href="{% url 'trips:detail' trip.pk %}">{{ trip.title }}</a></td>
+                        <td>{{ trip.destination.name|default:"-" }}</td>
+                        <td>{{ trip.expected_arrival|date:"d M Y, H:i" }}</td>
+                        <td><span class="badge badge-{{ trip.status }}">{{ trip.get_status_display }}</span></td>
+                        <td class="actions">
+                            {% if trip.is_editable %}<a href="{% url 'trips:update' trip.pk %}">Edit</a>{% endif %}
+                            <a href="{% url 'trips:delete' trip.pk %}" class="link-danger">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card empty">
+        <p>No trips found.</p>
+        <a href="{% url 'trips:create' %}" class="btn">Plan your first trip</a>
+    </div>
+{% endif %}
+{% endblock %}

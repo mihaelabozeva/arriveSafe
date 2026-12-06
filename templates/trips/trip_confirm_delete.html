@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete trip{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>Delete trip?</h1>
+    <p>You are about to delete <strong>{{ trip.title }}</strong> together with its check-ins and alerts.
+    The share link will stop working. This cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'trips:detail' trip.pk %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}

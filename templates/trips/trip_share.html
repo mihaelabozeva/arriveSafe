@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Trip status{% endblock %}
+
+{% block extra_css %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="card narrow share-card">
+    <p class="muted">Trip shared by</p>
+    <h1>{{ trip.owner.profile.display_name }}</h1>
+    <p>
+        {{ trip.title }}{% if trip.destination %} to <strong>{{ trip.destination.name }}</strong>{% endif %}
+    </p>
+    <p><span class="badge badge-{{ trip.status }} badge-large">{{ trip.get_status_display }}</span></p>
+
+    {% if trip.status == 'planned' %}
+        <p>This trip has not started yet.</p>
+    {% elif trip.status == 'active' %}
+        <p>On the way. Expected to arrive by {{ trip.expected_arrival|date:"d M Y, H:i" }}.</p>
+    {% elif trip.status == 'reminded' %}
+        <p>Running late. A reminder was sent and an alert follows if there is no check-in.</p>
+    {% elif trip.status == 'escalated' %}
+        <p><strong>No check-in was received.</strong> Please try to contact {{ trip.owner.profile.display_name }}.</p>
+    {% elif trip.status == 'arrived' %}
+        <p>Arrived safely.</p>
+    {% elif trip.status == 'cancelled' %}
+        <p>This trip was cancelled.</p>
+    {% elif trip.status == 'resolved' %}
+        <p>This situation has been resolved.</p>
+    {% endif %}
+
+    {% if last_checkin %}
+        <p class="muted">Last check-in {{ last_checkin.created_at|timesince }} ago.</p>
+    {% endif %}
+</section>
+{% endblock %}

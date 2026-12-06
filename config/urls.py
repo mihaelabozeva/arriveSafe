@@ -8,6 +8,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('', include('core.urls')),
     path('contacts/', include('contacts.urls')),
+    path('trips/', include('trips.urls')),
 ]
 
 if settings.DEBUG:

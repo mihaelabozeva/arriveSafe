@@ -116,3 +116,13 @@ main.container { flex: 1; padding-top: 2rem; padding-bottom: 2rem; }
 .detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 1rem 0 1.5rem; }
 .detail-list dt { font-weight: 600; color: var(--muted); }
 .detail-list dd { margin: 0; }
+
+.button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.share-input { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #f9fafb; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.plain-list li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+.share-card { text-align: center; }
+.badge-large { font-size: 1.1rem; padding: 0.35rem 1.1rem; }
+.field ul { list-style: none; padding: 0; margin: 0; }
+.field ul li label { font-weight: 400; }
+.field textarea { resize: vertical; }

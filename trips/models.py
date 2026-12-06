@@ -8,7 +8,7 @@ from django.utils import timezone
 from contacts.models import TrustedContact
 from core.models import OwnedModel, TimeStampedModel
 from places.models import SafeLocation
-
+from trips.exceptions import InvalidTripStateError
 
 class Trip(OwnedModel):
     class Status(models.TextChoices):
@@ -51,6 +51,49 @@ class Trip(OwnedModel):
     @property
     def is_overdue(self):
         return self.status in (self.Status.ACTIVE, self.Status.REMINDED) and timezone.now() > self.expected_arrival
+
+    @property
+    def is_editable(self):
+        return self.status == self.Status.PLANNED
+
+    @property
+    def can_check_in(self):
+        return self.status in (self.Status.ACTIVE, self.Status.REMINDED, self.Status.ESCALATED)
+
+    def _transition(self, new_status, allowed_from):
+        if self.status not in allowed_from:
+            raise InvalidTripStateError(
+                f'A trip that is {self.get_status_display().lower()} '
+                f'cannot become {self.Status(new_status).label.lower()}.'
+            )
+        self.status = new_status
+        self.save(update_fields=['status', 'updated_at'])
+
+    def start(self):
+        if not self.contacts.exists():
+            raise InvalidTripStateError('Add at least one contact before starting the trip.')
+        self._transition(self.Status.ACTIVE, [self.Status.PLANNED])
+
+    def mark_reminded(self):
+        self._transition(self.Status.REMINDED, [self.Status.ACTIVE])
+
+    def escalate(self):
+        self._transition(self.Status.ESCALATED, [self.Status.REMINDED])
+
+    def mark_arrived(self):
+        self._transition(
+            self.Status.ARRIVED,
+            [self.Status.ACTIVE, self.Status.REMINDED, self.Status.ESCALATED],
+        )
+
+    def cancel(self):
+        self._transition(
+            self.Status.CANCELLED,
+            [self.Status.PLANNED, self.Status.ACTIVE, self.Status.REMINDED],
+        )
+
+    def resolve(self):
+        self._transition(self.Status.RESOLVED, [self.Status.ESCALATED])
 
 
 class CheckIn(TimeStampedModel):

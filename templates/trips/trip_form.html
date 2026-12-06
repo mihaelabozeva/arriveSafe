@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit trip{% else %}New trip{% endif %}{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+    <h1>{% if object %}Edit {{ object.title }}{% else %}Plan a trip{% endif %}</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'partials/form_fields.html' %}
+        <button type="submit" class="btn">Save</button>
+        <a href="{% if object %}{% url 'trips:detail' object.pk %}{% else %}{% url 'trips:list' %}{% endif %}" class="btn btn-outline">Cancel</a>
+    </form>
+</section>
+{% endblock %}
