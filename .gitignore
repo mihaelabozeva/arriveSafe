@@ -1,12 +1,14 @@
 .venv/
 .env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
+*.py[cod]
 media/
 .DS_Store
 
 .idea/
 __MACOSX/
-*.zip
 db.sqlite3
 staticfiles/
