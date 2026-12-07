@@ -10,6 +10,7 @@ urlpatterns = [
     path('', include('core.urls')),
     path('contacts/', include('contacts.urls')),
     path('trips/', include('trips.urls')),
+    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:

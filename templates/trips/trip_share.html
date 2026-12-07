@@ -33,4 +33,19 @@
         <p class="muted">Last check-in {{ last_checkin.created_at|timesince }} ago.</p>
     {% endif %}
 </section>
+<!-- evry 30 sec the page asks the API for the status, and reloads when it has changed.
+    That's 2 requests per minute -->
+<script>
+    (function () {
+        var currentStatus = "{{ trip.status }}";
+        var url = "{% url 'api:share' trip.share_token %}";
+        setInterval(function () {
+            fetch(url)
+                .then(function (response) { return response.ok ? response.json() : null; })
+                .then(function (data) {
+                    if (data && data.status !== currentStatus) { window.location.reload(); }
+                });
+        }, 30000);
+    })();
+</script>
 {% endblock %}
