@@ -169,3 +169,25 @@ REST_FRAMEWORK = {
         'share': '30/minute',
     },
 }
+
+REDIS_URL = os.getenv('REDIS_URL')
+
+if REDIS_URL:
+    CELERY_BROKER_URL = REDIS_URL
+    CELERY_RESULT_BACKEND = REDIS_URL
+else:
+    # if no Redis - run tasks immediately in the same process.
+    CELERY_TASK_ALWAYS_EAGER = True
+    CELERY_TASK_EAGER_PROPAGATES = True
+
+CELERY_TIMEZONE = TIME_ZONE
+
+CELERY_BEAT_SCHEDULE = {
+    'scan-overdue-trips': {
+        'task': 'trips.tasks.scan_overdue_trips',
+        'schedule': 60.0,  # every minute
+    },
+}
+
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'ArriveSafe <noreply@arrivesafe.local>')
+SITE_URL = os.getenv('SITE_URL', 'http://127.0.0.1:8000')
