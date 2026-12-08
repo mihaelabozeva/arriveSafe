@@ -6,27 +6,32 @@ The purpose of the application is to provide an additional layer of reassurance 
 
 > **Disclaimer:** ArriveSafe is not a replacement for emergency services. In case of an emergency, contact the appropriate emergency services immediately.
 
+## Live Demo
+
+https://arrivesafe.onrender.com
+
 ## Features
 
 - **User accounts:** Registration, login, logout, and profile management.
 - **User profiles:** Manage personal information, profile pictures, and safety preferences.
 - **Trusted contacts:** Add and manage people who can be notified about a trip.
-- **Safe locations:** Create and manage saved locations.
-- **Trip management:** Create, view, update, and manage trips.
-- **Trip check-ins:** Record safe arrival and update trip status.
-- **Trip sharing:** Share trip information through a private link.
-- **Safety alerts:** Handle reminders and escalation when a trip becomes overdue.
-- **Background tasks:** Celery integration for scheduled safety-related tasks.
+- **Safe locations:** Create and manage saved locations, with optional photos.
+- **Public places:** Users can share a place publicly; a moderator verifies it before it appears on the public page.
+- **Trip management:** Create, view, update, and manage trips, with search, status filtering and sorting.
+- **Trip check-ins:** Record check-ins and mark a trip as arrived.
+- **Trip status rules:** A trip moves through fixed states (planned, active, reminded, escalated, arrived, cancelled, resolved). Invalid changes are rejected with a custom `InvalidTripStateError`.
+- **Trip sharing:** Share trip status through a private link that needs no account.
+- **Safety alerts:** Reminders and escalation emails when a trip becomes overdue.
+- **Background tasks:** Celery tasks for the overdue-trip scan and alert emails.
 - **REST API:** API endpoints built with Django REST Framework.
-- **Access control:** Authentication, permissions, and ownership restrictions.
-- **Responsive interface:** Reusable templates and static styling.
+- **Access control:** Authentication, groups with different permissions, and ownership restrictions.
+- **Responsive interface:** Reusable templates, partials, custom error pages and static styling.
 
 ## Technologies Used
 
 - Python
 - Django
 - PostgreSQL
-- SQLite (local development option)
 - Django REST Framework
 - Celery
 - Redis (optional task broker)
@@ -44,14 +49,21 @@ The project is organized into separate Django applications:
 
 | Application | Responsibility |
 |---|---|
-| `accounts` | User accounts and profiles |
+| `accounts` | Custom user model, profiles, registration and login |
 | `contacts` | Trusted contacts |
-| `places` | Saved safe locations |
-| `trips` | Trip planning and check-ins |
-| `alerts` | Safety reminders and alerts |
+| `places` | Saved safe locations, public places and moderation |
+| `trips` | Trip planning, status changes, check-ins and the share page |
+| `alerts` | Safety alerts sent to contacts |
 | `api` | REST API endpoints |
-| `core` | Shared functionality and main pages |
+| `core` | Shared base models, mixins, template filters and the home page |
 | `config` | Project configuration and settings |
+
+## Roles and Permissions
+
+- **Users** group: assigned automatically on registration. Users have full CRUD on their own contacts, places and trips and can only see their own data.
+- **Moderators** group: can verify public places. Moderators cannot see other users' private trips or contacts. To create a moderator, add a user to the Moderators group in `/admin/`.
+
+Both groups, and their permissions, are created automatically when you run `python manage.py migrate`.
 
 ## Installation and Setup
 
@@ -84,7 +96,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Create the PostgreSQL database
+
+Create an empty PostgreSQL database, for example:
+
+```bash
+createdb arrivesafe
+```
+
+### 5. Configure environment variables
 
 Create a `.env` file in the project root.
 
@@ -94,7 +114,11 @@ Use `.env.example` as a starting point:
 cp .env.example .env
 ```
 
-Generate a secure Django secret key and replace the example value.
+Generate a secure Django secret key and replace the example value:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
 Example environment configuration:
 
@@ -109,24 +133,24 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 # Optional website URL
 # SITE_URL=http://127.0.0.1:8000
 
-# Leave DB_NAME empty to use SQLite.
-# Configure these values to use PostgreSQL.
-DB_NAME=
-DB_USER=
-DB_PASS=
+# PostgreSQL is required.
+# Fill in your database connection details.
+DB_NAME=arrivesafe
+DB_USER=your-database-user
+DB_PASS=your-database-password
 DB_HOST=localhost
 DB_PORT=5432
 ```
 
 **Important:** Never commit your actual `.env` file or expose your secret key or database credentials.
 
-### 5. Apply database migrations
+### 6. Apply database migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. Create an administrator account
+### 7. Create an administrator account
 
 ```bash
 python manage.py createsuperuser
@@ -134,7 +158,7 @@ python manage.py createsuperuser
 
 Follow the instructions in the terminal.
 
-### 7. Start the development server
+### 8. Start the development server
 
 ```bash
 python manage.py runserver
@@ -146,11 +170,11 @@ http://127.0.0.1:8000/
 
 ## Database
 
-ArriveSafe supports SQLite for local development and PostgreSQL for deployment.
+ArriveSafe uses PostgreSQL.
 
 The database configuration is managed through environment variables.
 
-To use PostgreSQL locally, configure:
+Locally, configure:
 
 - `DB_NAME`
 - `DB_USER`
@@ -162,7 +186,10 @@ For Render deployment, the application uses the `DATABASE_URL` environment varia
 
 ## Background Tasks
 
-The project integrates Celery for background processing of safety-related tasks.
+The project uses Celery for background processing of safety-related tasks:
+
+- `scan_overdue_trips` runs every minute (Celery beat). An active trip past its expected arrival becomes *reminded* and the traveller gets an email. A reminded trip past its grace period becomes *escalated* and each contact gets an alert email with the share link. The task is idempotent, so running it twice never duplicates alerts.
+- `send_alert` and `send_reminder` send the emails. `send_alert` retries with growing delays if sending fails.
 
 Redis can be configured as the Celery message broker using:
 
@@ -170,25 +197,41 @@ Redis can be configured as the Celery message broker using:
 REDIS_URL=your-redis-connection-url
 ```
 
-When Redis is not configured, the project uses Celery's eager execution mode, allowing tasks to execute synchronously.
+With Redis, start a worker and the scheduler in two terminals:
 
-A continuously running Celery worker and scheduler are required for automatic background processing in a production environment.
+```bash
+celery -A config worker -l info
+celery -A config beat -l info
+```
+
+When Redis is not configured, the project uses Celery's eager execution mode, so tasks run immediately in the same process. In that mode there is no scheduler, so check for overdue trips manually with:
+
+```bash
+python manage.py scan_overdue
+```
 
 ## REST API
 
-The application provides REST API functionality using Django REST Framework.
-
-API routes are available under:
+The application provides a REST API built with Django REST Framework. All routes are under:
 
 ```text
 /api/
 ```
 
-API access is configured with authentication, permissions, pagination, and throttling.
+| Endpoint | Access |
+|---|---|
+| `GET /api/share/<token>/` | Public, throttled, returns minimal trip status data |
+| `/api/trips/` | Logged-in owner only: list, create, retrieve, update, delete |
+| `POST /api/trips/<id>/start/` | Owner only: start a trip |
+| `POST /api/trips/<id>/arrive/` | Owner only: mark a trip as arrived |
+| `POST /api/trips/<id>/cancel/` | Owner only: cancel a trip |
+| `GET /api/locations/` | Public, verified public places only |
+
+The API is configured with authentication, an `IsOwner` permission, pagination and throttling. A forbidden state change returns `400` with the reason.
 
 ## Testing
 
-The project includes automated tests for its Django applications.
+The project includes automated tests for its Django applications (models, forms, views, permissions, the API and the Celery tasks).
 
 Run the complete test suite using:
 
@@ -218,7 +261,7 @@ python manage.py collectstatic --no-input
 
 WhiteNoise is configured to serve static files in the deployed application.
 
-User-uploaded media files, such as profile pictures, require suitable persistent storage in production.
+User-uploaded media files, such as profile pictures and place photos, are stored in the `media/` folder. On hosting with a temporary disk (such as the free Render plan) uploaded files are lost when the server restarts or is redeployed. Production use needs persistent storage, for example a cloud storage service.
 
 ## Deployment
 
@@ -226,10 +269,20 @@ ArriveSafe is deployed using **Render**.
 
 The deployment configuration is defined in:
 
-- `render.yaml` — Render Blueprint configuration.
-- `build.sh` — Build and deployment commands.
+- `render.yaml`: Render Blueprint configuration.
+- `build.sh`: Build and deployment commands.
 
 The deployment process installs dependencies, collects static files, applies database migrations, and starts the Django application using Gunicorn.
+
+Environment variables used in production:
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Django secret key (generated by Render) |
+| `DEBUG` | Set to `False` in production |
+| `DATABASE_URL` | PostgreSQL connection string (from the Render database) |
+| `SITE_URL` | Public address of the site, used in alert emails |
+| `REDIS_URL` | Optional, enables a real Celery worker and scheduler |
 
 Production environment variables must be configured securely through the hosting provider.
 
@@ -240,10 +293,18 @@ The project includes:
 - Environment-based secret configuration.
 - Password-protected user accounts.
 - Authentication and authorization checks.
-- Ownership restrictions for user-specific data.
-- API permissions and throttling.
+- Ownership restrictions for user-specific data (other users' objects return 404).
+- Group-based permissions for moderation.
+- API permissions and throttling on the public share endpoint.
 - CSRF protection provided by Django.
-- Production HTTPS configuration.
+- Production HTTPS configuration (secure cookies, SSL redirect and HSTS).
+
+## Known Limitations
+
+- On the free Render plan there is no Celery worker or scheduler, so overdue trips are not checked automatically. Use `python manage.py scan_overdue`, or run a worker and beat with Redis.
+- Emails are printed to the server log (console email backend) and are not sent to real addresses.
+- Uploaded files are stored on the server disk, which the free plan resets on each deploy.
+- Each trip uses a single share link without expiry.
 
 ## Author
 

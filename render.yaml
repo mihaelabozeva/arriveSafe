@@ -21,3 +21,5 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: SITE_URL
+        value: https://arrivesafe.onrender.com
